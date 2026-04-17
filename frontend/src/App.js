@@ -3,6 +3,10 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Portfolio from './pages/Portfolio';
 import BlogPostDetail from './pages/BlogPostDetail';
 import BlogAdmin from './pages/BlogAdmin';
+import AdminDashboard from './pages/AdminDashboard';
+import AdminProjects from './pages/AdminProjects';
+import AdminExperience from './pages/AdminExperience';
+import AdminProfile from './pages/AdminProfile';
 import './App.css';
 
 function App() {
@@ -13,6 +17,10 @@ function App() {
           <Route path="/" element={<Portfolio />} />
           <Route path="/blog/:postId" element={<BlogPostDetail />} />
           <Route path="/blog/admin" element={<BlogAdmin />} />
+          <Route path="/admin" element={<AdminDashboard />} />
+          <Route path="/admin/projects" element={<AdminProjects />} />
+          <Route path="/admin/experience" element={<AdminExperience />} />
+          <Route path="/admin/profile" element={<AdminProfile />} />
         </Routes>
       </BrowserRouter>
     </div>

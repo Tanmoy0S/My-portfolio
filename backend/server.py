@@ -100,6 +100,53 @@ class CommentCreate(BaseModel):
     author_email: Optional[str] = None
     comment_text: str
 
+# Project Models
+class Project(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    title: str
+    category: str
+    description: str
+    technologies: List[str]
+    github: Optional[str] = None
+    live_url: Optional[str] = None
+    highlights: List[str]
+
+class ProjectCreate(BaseModel):
+    title: str
+    category: str
+    description: str
+    technologies: List[str]
+    github: Optional[str] = None
+    live_url: Optional[str] = None
+    highlights: List[str]
+
+# Experience Models
+class Experience(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    company: str
+    position: str
+    location: str
+    period: str
+    type: str
+    responsibilities: List[str]
+    skills: List[str]
+
+class ExperienceCreate(BaseModel):
+    company: str
+    position: str
+    location: str
+    period: str
+    type: str
+    responsibilities: List[str]
+    skills: List[str]
+
+# Profile Settings Model
+class ProfileSettings(BaseModel):
+    profile_image_url: str
+
+class ProfileSettingsUpdate(BaseModel):
+    profile_image_url: str
+
 # Blog API Endpoints
 @api_router.get("/blog/posts", response_model=List[BlogPost])
 async def get_blog_posts(category: Optional[str] = None):
@@ -197,6 +244,80 @@ async def delete_blog_post(post_id: str):
         raise HTTPException(status_code=404, detail="Blog post not found")
     
     return {"message": "Blog post deleted successfully"}
+
+# Projects API Endpoints
+@api_router.get("/projects", response_model=List[Project])
+async def get_projects(category: Optional[str] = None):
+    """Get all projects"""
+    query = {}
+    if category and category != "all":
+        query["category"] = category
+    
+    projects = await db.projects.find(query, {"_id": 0}).to_list(1000)
+    return projects
+
+@api_router.post("/projects", response_model=Project)
+async def create_project(project: ProjectCreate):
+    """Create a new project"""
+    new_project = Project(**project.model_dump())
+    doc = new_project.model_dump()
+    await db.projects.insert_one(doc)
+    return new_project
+
+@api_router.delete("/projects/{project_id}")
+async def delete_project(project_id: str):
+    """Delete a project"""
+    result = await db.projects.delete_one({"id": project_id})
+    
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Project not found")
+    
+    return {"message": "Project deleted successfully"}
+
+# Experience API Endpoints
+@api_router.get("/experience", response_model=List[Experience])
+async def get_experience():
+    """Get all work experience"""
+    experiences = await db.experiences.find({}, {"_id": 0}).to_list(1000)
+    return experiences
+
+@api_router.post("/experience", response_model=Experience)
+async def create_experience(experience: ExperienceCreate):
+    """Create a new work experience"""
+    new_experience = Experience(**experience.model_dump())
+    doc = new_experience.model_dump()
+    await db.experiences.insert_one(doc)
+    return new_experience
+
+@api_router.delete("/experience/{experience_id}")
+async def delete_experience(experience_id: str):
+    """Delete a work experience"""
+    result = await db.experiences.delete_one({"id": experience_id})
+    
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Experience not found")
+    
+    return {"message": "Experience deleted successfully"}
+
+# Profile Settings API Endpoints
+@api_router.get("/profile/settings")
+async def get_profile_settings():
+    """Get profile settings"""
+    settings = await db.profile_settings.find_one({}, {"_id": 0})
+    if not settings:
+        # Return default profile image
+        return {"profile_image_url": "https://customer-assets.emergentagent.com/job_career-canvas-216/artifacts/f0ebt433_Tanmoy_Pic.jpeg"}
+    return settings
+
+@api_router.put("/profile/settings")
+async def update_profile_settings(settings: ProfileSettingsUpdate):
+    """Update profile settings"""
+    result = await db.profile_settings.update_one(
+        {},
+        {"$set": settings.model_dump()},
+        upsert=True
+    )
+    return {"message": "Profile settings updated successfully", **settings.model_dump()}
 
 # Include the router in the main app
 app.include_router(api_router)

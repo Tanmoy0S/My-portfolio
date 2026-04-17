@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Header from '../components/Header';
 import Hero from '../components/Hero';
 import About from '../components/About';
@@ -11,8 +12,11 @@ import Blog from '../components/Blog';
 import Hobbies from '../components/Hobbies';
 import Contact from '../components/Contact';
 import Footer from '../components/Footer';
+import { Button } from '../components/ui/button';
+import { Settings } from 'lucide-react';
 
 const Portfolio = () => {
+  const navigate = useNavigate();
   const [activeSection, setActiveSection] = useState('home');
 
   useEffect(() => {
@@ -52,6 +56,15 @@ const Portfolio = () => {
         <Contact />
       </main>
       <Footer />
+      
+      {/* Floating Admin Button */}
+      <Button
+        onClick={() => navigate('/admin')}
+        className="fixed bottom-8 right-8 bg-cyan-500 hover:bg-cyan-600 text-white rounded-full w-14 h-14 shadow-lg hover:shadow-cyan-500/50 transition-all duration-300 hover:scale-110 z-50"
+        title="Admin Dashboard"
+      >
+        <Settings size={24} />
+      </Button>
     </div>
   );
 };
