@@ -41,6 +41,7 @@ const Footer = () => {
     { label: 'Projects', id: 'projects' },
     { label: 'Education', id: 'education' },
     { label: 'Certifications', id: 'certifications' },
+    { label: 'Blog', id: 'blog' },
     { label: 'Hobbies', id: 'hobbies' },
     { label: 'Contact', id: 'contact' }
   ];

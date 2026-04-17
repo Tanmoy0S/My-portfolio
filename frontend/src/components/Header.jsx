@@ -22,6 +22,7 @@ const Header = ({ activeSection }) => {
     { id: 'projects', label: 'Projects' },
     { id: 'education', label: 'Education' },
     { id: 'certifications', label: 'Certifications' },
+    { id: 'blog', label: 'Blog' },
     { id: 'hobbies', label: 'Hobbies' },
     { id: 'contact', label: 'Contact' },
   ];

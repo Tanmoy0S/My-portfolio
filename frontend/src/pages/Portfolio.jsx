@@ -7,6 +7,7 @@ import Experience from '../components/Experience';
 import Projects from '../components/Projects';
 import Education from '../components/Education';
 import Certifications from '../components/Certifications';
+import Blog from '../components/Blog';
 import Hobbies from '../components/Hobbies';
 import Contact from '../components/Contact';
 import Footer from '../components/Footer';
@@ -16,7 +17,7 @@ const Portfolio = () => {
 
   useEffect(() => {
     const handleScroll = () => {
-      const sections = ['home', 'about', 'skills', 'experience', 'projects', 'education', 'certifications', 'hobbies', 'contact'];
+      const sections = ['home', 'about', 'skills', 'experience', 'projects', 'education', 'certifications', 'blog', 'hobbies', 'contact'];
       const scrollPosition = window.scrollY + 100;
 
       for (const section of sections) {
@@ -46,6 +47,7 @@ const Portfolio = () => {
         <Projects />
         <Education />
         <Certifications />
+        <Blog />
         <Hobbies />
         <Contact />
       </main>

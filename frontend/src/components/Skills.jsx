@@ -26,7 +26,7 @@ const Skills = () => {
       label: 'Programming & Database',
       icon: Code,
       color: 'blue',
-      skills: ['Python', 'SQL', 'Socket Programming', 'Full Stack Development']
+      skills: ['Python', 'SQL', 'Socket Programming']
     },
     {
       id: 'rpa',

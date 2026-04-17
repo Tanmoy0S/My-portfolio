@@ -6,7 +6,7 @@ const About = () => {
   const highlights = [
     {
       icon: Shield,
-      title: 'Cybersecurity Expert',
+      title: 'Cybersecurity Analyst',
       description: 'Experienced in penetration testing, vulnerability assessment, and SIEM monitoring'
     },
     {
@@ -48,28 +48,14 @@ const About = () => {
               </p>
             </div>
 
-            <div className="relative">
-              <div className="aspect-square bg-gradient-to-br from-cyan-400/20 to-blue-500/20 rounded-2xl p-1">
-                <div className="w-full h-full bg-slate-800 rounded-2xl flex items-center justify-center">
-                  <div className="text-center p-8">
-                    <div className="w-32 h-32 mx-auto mb-6 bg-gradient-to-br from-cyan-400 to-blue-500 rounded-full flex items-center justify-center text-5xl font-bold text-white">
-                      TS
-                    </div>
-                    <h4 className="text-2xl font-bold text-white mb-2">Tanmoy Sarkar</h4>
-                    <p className="text-cyan-400 font-medium">B.E. Computer Science</p>
-                    <p className="text-slate-400 mt-2">Chandigarh University</p>
-                    <div className="mt-6 flex items-center justify-center gap-4">
-                      <div className="text-center">
-                        <p className="text-3xl font-bold text-cyan-400">6+</p>
-                        <p className="text-sm text-slate-400">Projects</p>
-                      </div>
-                      <div className="w-px h-12 bg-slate-700"></div>
-                      <div className="text-center">
-                        <p className="text-3xl font-bold text-cyan-400">2</p>
-                        <p className="text-sm text-slate-400">Certifications</p>
-                      </div>
-                    </div>
-                  </div>
+            <div className="flex justify-center">
+              <div className="w-80 h-80 bg-gradient-to-br from-cyan-400/20 to-blue-500/20 rounded-2xl p-1">
+                <div className="w-full h-full bg-slate-800 rounded-2xl overflow-hidden">
+                  <img 
+                    src="https://customer-assets.emergentagent.com/job_career-canvas-216/artifacts/f0ebt433_Tanmoy_Pic.jpeg" 
+                    alt="Tanmoy Sarkar"
+                    className="w-full h-full object-cover rounded-2xl"
+                  />
                 </div>
               </div>
             </div>
