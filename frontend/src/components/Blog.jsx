@@ -1,42 +1,38 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Card } from './ui/card';
 import { Badge } from './ui/badge';
-import { Calendar, Clock, ArrowRight, BookOpen } from 'lucide-react';
+import { Button } from './ui/button';
+import { Calendar, Clock, ArrowRight, BookOpen, PlusCircle } from 'lucide-react';
+import axios from 'axios';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
 
 const Blog = () => {
+  const navigate = useNavigate();
   const [selectedCategory, setSelectedCategory] = useState('all');
+  const [blogPosts, setBlogPosts] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const blogPosts = [
-    {
-      id: 1,
-      title: 'The Evolution of Cybersecurity in 2024',
-      excerpt: 'Exploring the latest trends in cybersecurity, from AI-powered threat detection to zero-trust architecture implementation in enterprise environments.',
-      category: 'Cybersecurity',
-      date: '2024-03-15',
-      readTime: '5 min read',
-      tags: ['Security', 'AI', 'Zero Trust']
-    },
-    {
-      id: 2,
-      title: 'Building Scalable RPA Solutions with UiPath',
-      excerpt: 'A deep dive into best practices for creating enterprise-grade automation workflows using UiPath REFramework and Orchestrator.',
-      category: 'Automation',
-      date: '2024-02-28',
-      readTime: '7 min read',
-      tags: ['RPA', 'UiPath', 'Automation']
-    },
-    {
-      id: 3,
-      title: 'My Journey from Student to Cyber Security Analyst',
-      excerpt: 'Lessons learned, challenges faced, and advice for aspiring cybersecurity professionals starting their career journey.',
-      category: 'Career',
-      date: '2024-01-20',
-      readTime: '6 min read',
-      tags: ['Career', 'Learning', 'Tips']
+  const categories = ['all', 'Cybersecurity', 'Automation', 'Career', 'Tech', 'Football', 'Cooking', 'Gaming'];
+
+  useEffect(() => {
+    fetchBlogPosts();
+  }, [selectedCategory]);
+
+  const fetchBlogPosts = async () => {
+    try {
+      const category = selectedCategory === 'all' ? '' : selectedCategory;
+      const response = await axios.get(`${API}/blog/posts?category=${category}`);
+      setBlogPosts(response.data);
+      setLoading(false);
+    } catch (error) {
+      console.error('Error fetching blog posts:', error);
+      setBlogPosts([]);
+      setLoading(false);
     }
-  ];
-
-  const categories = ['all', 'Cybersecurity', 'Automation', 'Career'];
+  };
 
   const filteredPosts = selectedCategory === 'all' 
     ? blogPosts 
@@ -46,7 +42,11 @@ const Blog = () => {
     const colors = {
       Cybersecurity: 'bg-red-400/10 text-red-400 border-red-400/30',
       Automation: 'bg-blue-400/10 text-blue-400 border-blue-400/30',
-      Career: 'bg-green-400/10 text-green-400 border-green-400/30'
+      Career: 'bg-green-400/10 text-green-400 border-green-400/30',
+      Tech: 'bg-purple-400/10 text-purple-400 border-purple-400/30',
+      Football: 'bg-green-400/10 text-green-400 border-green-400/30',
+      Cooking: 'bg-orange-400/10 text-orange-400 border-orange-400/30',
+      Gaming: 'bg-purple-400/10 text-purple-400 border-purple-400/30'
     };
     return colors[category] || 'bg-gray-400/10 text-gray-400 border-gray-400/30';
   };
@@ -61,8 +61,19 @@ const Blog = () => {
             </h2>
             <div className="w-20 h-1 bg-cyan-400 mx-auto mb-4"></div>
             <p className="text-slate-400 text-lg max-w-2xl mx-auto">
-              Sharing my thoughts on cybersecurity, automation, and tech career development
+              Sharing my thoughts on cybersecurity, automation, tech, football, cooking, and more
             </p>
+          </div>
+
+          {/* Create Post Button */}
+          <div className="flex justify-center mb-8">
+            <Button
+              onClick={() => navigate('/blog/admin')}
+              className="bg-cyan-500 hover:bg-cyan-600 text-white px-6 py-3"
+            >
+              <PlusCircle size={20} className="mr-2" />
+              Write New Post
+            </Button>
           </div>
 
           {/* Category Filter */}
@@ -87,66 +98,80 @@ const Blog = () => {
           </div>
 
           {/* Blog Posts Grid */}
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredPosts.map((post) => (
-              <Card
-                key={post.id}
-                className="bg-slate-800 border-slate-700 hover:border-cyan-400/50 transition-all duration-300 hover:shadow-lg hover:shadow-cyan-400/10 group overflow-hidden flex flex-col"
-              >
-                <div className="p-6 flex-1 flex flex-col">
-                  <div className="flex items-start justify-between mb-3">
-                    <Badge className={`${getCategoryColor(post.category)} text-xs`}>
-                      {post.category}
-                    </Badge>
-                  </div>
-
-                  <h3 className="text-xl font-bold text-white mb-3 group-hover:text-cyan-400 transition-colors line-clamp-2">
-                    {post.title}
-                  </h3>
-
-                  <p className="text-slate-400 mb-4 flex-1 line-clamp-3">{post.excerpt}</p>
-
-                  <div className="flex items-center gap-4 text-sm text-slate-500 mb-4">
-                    <div className="flex items-center gap-1">
-                      <Calendar size={14} />
-                      <span>{new Date(post.date).toLocaleDateString('en-US', { 
-                        year: 'numeric', 
-                        month: 'short', 
-                        day: 'numeric' 
-                      })}</span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Clock size={14} />
-                      <span>{post.readTime}</span>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap gap-2 mb-4">
-                    {post.tags.map((tag, idx) => (
-                      <Badge
-                        key={idx}
-                        variant="secondary"
-                        className="bg-slate-700 text-slate-300 text-xs"
-                      >
-                        {tag}
+          {loading ? (
+            <div className="text-center py-12">
+              <p className="text-slate-400 text-lg">Loading blog posts...</p>
+            </div>
+          ) : (
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredPosts.map((post) => (
+                <Card
+                  key={post.id}
+                  className="bg-slate-800 border-slate-700 hover:border-cyan-400/50 transition-all duration-300 hover:shadow-lg hover:shadow-cyan-400/10 group overflow-hidden flex flex-col cursor-pointer"
+                  onClick={() => navigate(`/blog/${post.id}`)}
+                >
+                  <div className="p-6 flex-1 flex flex-col">
+                    <div className="flex items-start justify-between mb-3">
+                      <Badge className={`${getCategoryColor(post.category)} text-xs`}>
+                        {post.category}
                       </Badge>
-                    ))}
-                  </div>
+                    </div>
 
-                  <button className="flex items-center gap-2 text-cyan-400 hover:text-cyan-300 transition-colors group/btn mt-auto">
-                    <span className="font-medium">Read More</span>
-                    <ArrowRight size={16} className="group-hover/btn:translate-x-1 transition-transform" />
-                  </button>
-                </div>
-              </Card>
-            ))}
-          </div>
+                    <h3 className="text-xl font-bold text-white mb-3 group-hover:text-cyan-400 transition-colors line-clamp-2">
+                      {post.title}
+                    </h3>
+
+                    <p className="text-slate-400 mb-4 flex-1 line-clamp-3">{post.excerpt}</p>
+
+                    <div className="flex items-center gap-4 text-sm text-slate-500 mb-4">
+                      <div className="flex items-center gap-1">
+                        <Calendar size={14} />
+                        <span>{new Date(post.date).toLocaleDateString('en-US', { 
+                          year: 'numeric', 
+                          month: 'short', 
+                          day: 'numeric' 
+                        })}</span>
+                      </div>
+                      <span>•</span>
+                      <span>{post.likes} likes</span>
+                      <span>•</span>
+                      <span>{post.comments.length} comments</span>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2 mb-4">
+                      {post.tags.slice(0, 3).map((tag, idx) => (
+                        <Badge
+                          key={idx}
+                          variant="secondary"
+                          className="bg-slate-700 text-slate-300 text-xs"
+                        >
+                          {tag}
+                        </Badge>
+                      ))}
+                    </div>
+
+                    <button className="flex items-center gap-2 text-cyan-400 hover:text-cyan-300 transition-colors group/btn mt-auto">
+                      <span className="font-medium">Read More</span>
+                      <ArrowRight size={16} className="group-hover/btn:translate-x-1 transition-transform" />
+                    </button>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          )}
 
           {/* Empty State */}
-          {filteredPosts.length === 0 && (
+          {!loading && filteredPosts.length === 0 && (
             <div className="text-center py-12">
               <BookOpen size={48} className="text-slate-600 mx-auto mb-4" />
-              <p className="text-slate-400 text-lg">No blog posts found in this category.</p>
+              <p className="text-slate-400 text-lg mb-4">No blog posts found in this category.</p>
+              <Button
+                onClick={() => navigate('/blog/admin')}
+                className="bg-cyan-500 hover:bg-cyan-600 text-white"
+              >
+                <PlusCircle size={16} className="mr-2" />
+                Write the First Post
+              </Button>
             </div>
           )}
 
