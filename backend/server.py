@@ -176,6 +176,32 @@ class SkillCategoryUpdate(BaseModel):
     icon: Optional[str] = None
     skills: Optional[List[str]] = None
 
+# Education Models
+class Education(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    degree: str
+    institution: str
+    location: str
+    period: str
+    type: str
+    description: str
+
+class EducationCreate(BaseModel):
+    degree: str
+    institution: str
+    location: str
+    period: str
+    type: str
+    description: str
+
+class EducationUpdate(BaseModel):
+    degree: Optional[str] = None
+    institution: Optional[str] = None
+    location: Optional[str] = None
+    period: Optional[str] = None
+    type: Optional[str] = None
+    description: Optional[str] = None
+
 # Blog API Endpoints
 @api_router.get("/blog/posts", response_model=List[BlogPost])
 async def get_blog_posts(category: Optional[str] = None):
@@ -421,6 +447,46 @@ async def delete_skill_category(skill_id: str):
         raise HTTPException(status_code=404, detail="Skill category not found")
     
     return {"message": "Skill category deleted successfully"}
+
+# Education API Endpoints
+@api_router.get("/education", response_model=List[Education])
+async def get_education():
+    """Get all education entries"""
+    education = await db.education.find({}, {"_id": 0}).to_list(1000)
+    return education
+
+@api_router.post("/education", response_model=Education)
+async def create_education(education: EducationCreate):
+    """Create a new education entry"""
+    new_education = Education(**education.model_dump())
+    doc = new_education.model_dump()
+    await db.education.insert_one(doc)
+    return new_education
+
+@api_router.put("/education/{education_id}")
+async def update_education(education_id: str, education: EducationUpdate):
+    """Update an education entry"""
+    update_data = {k: v for k, v in education.model_dump().items() if v is not None}
+    
+    result = await db.education.update_one(
+        {"id": education_id},
+        {"$set": update_data}
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Education entry not found")
+    
+    return {"message": "Education entry updated successfully"}
+
+@api_router.delete("/education/{education_id}")
+async def delete_education(education_id: str):
+    """Delete an education entry"""
+    result = await db.education.delete_one({"id": education_id})
+    
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Education entry not found")
+    
+    return {"message": "Education entry deleted successfully"}
 
 # Include the router in the main app
 app.include_router(api_router)

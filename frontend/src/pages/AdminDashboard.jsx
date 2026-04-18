@@ -8,7 +8,8 @@ import {
   Briefcase, 
   FolderKanban, 
   User,
-  PlusCircle 
+  PlusCircle,
+  GraduationCap
 } from 'lucide-react';
 
 const AdminDashboard = () => {
@@ -40,10 +41,18 @@ const AdminDashboard = () => {
       buttonText: 'Manage Experience'
     },
     {
+      icon: GraduationCap,
+      title: 'Education',
+      description: 'Add degrees, certifications, and academic achievements',
+      color: 'purple',
+      action: () => navigate('/admin/education'),
+      buttonText: 'Manage Education'
+    },
+    {
       icon: User,
       title: 'Profile & About Me',
       description: 'Update profile picture and about me content',
-      color: 'purple',
+      color: 'cyan',
       action: () => navigate('/admin/profile'),
       buttonText: 'Update Profile'
     },
@@ -51,7 +60,7 @@ const AdminDashboard = () => {
       icon: PlusCircle,
       title: 'Technical Skills',
       description: 'Add, edit, or remove your technical skills',
-      color: 'cyan',
+      color: 'blue',
       action: () => navigate('/admin/skills'),
       buttonText: 'Manage Skills'
     }
