@@ -7,6 +7,7 @@ import AdminDashboard from './pages/AdminDashboard';
 import AdminProjects from './pages/AdminProjects';
 import AdminExperience from './pages/AdminExperience';
 import AdminProfile from './pages/AdminProfile';
+import AdminSkills from './pages/AdminSkills';
 import './App.css';
 
 function App() {
@@ -21,6 +22,7 @@ function App() {
           <Route path="/admin/projects" element={<AdminProjects />} />
           <Route path="/admin/experience" element={<AdminExperience />} />
           <Route path="/admin/profile" element={<AdminProfile />} />
+          <Route path="/admin/skills" element={<AdminSkills />} />
         </Routes>
       </BrowserRouter>
     </div>

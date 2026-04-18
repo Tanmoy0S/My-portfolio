@@ -1,4 +1,5 @@
-from fastapi import FastAPI, APIRouter, HTTPException
+from fastapi import FastAPI, APIRouter, HTTPException, UploadFile, File
+from fastapi.staticfiles import StaticFiles
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -9,10 +10,17 @@ from pydantic import BaseModel, Field, ConfigDict
 from typing import List, Optional
 import uuid
 from datetime import datetime, timezone
+import shutil
 
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
+
+# Create uploads directory if it doesn't exist
+UPLOAD_DIR = ROOT_DIR / "uploads"
+UPLOAD_DIR.mkdir(exist_ok=True)
+(UPLOAD_DIR / "profile").mkdir(exist_ok=True)
+(UPLOAD_DIR / "images").mkdir(exist_ok=True)
 
 # MongoDB connection
 mongo_url = os.environ['MONGO_URL']
@@ -143,9 +151,30 @@ class ExperienceCreate(BaseModel):
 # Profile Settings Model
 class ProfileSettings(BaseModel):
     profile_image_url: str
+    about_title: str = "Computer Science Graduate with a Passion for Security"
+    about_text: str = ""
 
 class ProfileSettingsUpdate(BaseModel):
-    profile_image_url: str
+    profile_image_url: Optional[str] = None
+    about_title: Optional[str] = None
+    about_text: Optional[str] = None
+
+# Skills Models
+class SkillCategory(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    category_name: str
+    icon: str
+    skills: List[str]
+
+class SkillCategoryCreate(BaseModel):
+    category_name: str
+    icon: str
+    skills: List[str]
+
+class SkillCategoryUpdate(BaseModel):
+    category_name: Optional[str] = None
+    icon: Optional[str] = None
+    skills: Optional[List[str]] = None
 
 # Blog API Endpoints
 @api_router.get("/blog/posts", response_model=List[BlogPost])
@@ -305,22 +334,99 @@ async def get_profile_settings():
     """Get profile settings"""
     settings = await db.profile_settings.find_one({}, {"_id": 0})
     if not settings:
-        # Return default profile image
-        return {"profile_image_url": "https://customer-assets.emergentagent.com/job_career-canvas-216/artifacts/f0ebt433_Tanmoy_Pic.jpeg"}
+        # Return default profile settings
+        return {
+            "profile_image_url": "https://customer-assets.emergentagent.com/job_career-canvas-216/artifacts/f0ebt433_Tanmoy_Pic.jpeg",
+            "about_title": "Computer Science Graduate with a Passion for Security",
+            "about_text": ""
+        }
     return settings
 
 @api_router.put("/profile/settings")
 async def update_profile_settings(settings: ProfileSettingsUpdate):
     """Update profile settings"""
+    update_data = {k: v for k, v in settings.model_dump().items() if v is not None}
+    
     result = await db.profile_settings.update_one(
         {},
-        {"$set": settings.model_dump()},
+        {"$set": update_data},
         upsert=True
     )
-    return {"message": "Profile settings updated successfully", **settings.model_dump()}
+    return {"message": "Profile settings updated successfully", **update_data}
+
+@api_router.post("/upload/profile-image")
+async def upload_profile_image(file: UploadFile = File(...)):
+    """Upload profile image"""
+    # Validate file type
+    if not file.content_type.startswith('image/'):
+        raise HTTPException(status_code=400, detail="File must be an image")
+    
+    # Generate unique filename
+    file_extension = file.filename.split('.')[-1]
+    unique_filename = f"profile_{uuid.uuid4()}.{file_extension}"
+    file_path = UPLOAD_DIR / "profile" / unique_filename
+    
+    # Save file
+    with open(file_path, "wb") as buffer:
+        shutil.copyfileobj(file.file, buffer)
+    
+    # Return URL path
+    image_url = f"/uploads/profile/{unique_filename}"
+    
+    # Update profile settings with new image URL
+    await db.profile_settings.update_one(
+        {},
+        {"$set": {"profile_image_url": image_url}},
+        upsert=True
+    )
+    
+    return {"image_url": image_url, "message": "Image uploaded successfully"}
+
+# Skills API Endpoints
+@api_router.get("/skills", response_model=List[SkillCategory])
+async def get_skills():
+    """Get all skill categories"""
+    skills = await db.skills.find({}, {"_id": 0}).to_list(1000)
+    return skills
+
+@api_router.post("/skills", response_model=SkillCategory)
+async def create_skill_category(skill: SkillCategoryCreate):
+    """Create a new skill category"""
+    new_skill = SkillCategory(**skill.model_dump())
+    doc = new_skill.model_dump()
+    await db.skills.insert_one(doc)
+    return new_skill
+
+@api_router.put("/skills/{skill_id}")
+async def update_skill_category(skill_id: str, skill: SkillCategoryUpdate):
+    """Update a skill category"""
+    update_data = {k: v for k, v in skill.model_dump().items() if v is not None}
+    
+    result = await db.skills.update_one(
+        {"id": skill_id},
+        {"$set": update_data}
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Skill category not found")
+    
+    return {"message": "Skill category updated successfully"}
+
+@api_router.delete("/skills/{skill_id}")
+async def delete_skill_category(skill_id: str):
+    """Delete a skill category"""
+    result = await db.skills.delete_one({"id": skill_id})
+    
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Skill category not found")
+    
+    return {"message": "Skill category deleted successfully"}
 
 # Include the router in the main app
 app.include_router(api_router)
+
+# Mount static files for uploads
+app.mount("/uploads", StaticFiles(directory=str(UPLOAD_DIR)), name="uploads")
 
 app.add_middleware(
     CORSMiddleware,

@@ -41,11 +41,19 @@ const AdminDashboard = () => {
     },
     {
       icon: User,
-      title: 'Profile Settings',
-      description: 'Update your profile picture and personal info',
+      title: 'Profile & About Me',
+      description: 'Update profile picture and about me content',
       color: 'purple',
       action: () => navigate('/admin/profile'),
       buttonText: 'Update Profile'
+    },
+    {
+      icon: PlusCircle,
+      title: 'Technical Skills',
+      description: 'Add, edit, or remove your technical skills',
+      color: 'cyan',
+      action: () => navigate('/admin/skills'),
+      buttonText: 'Manage Skills'
     }
   ];
 
@@ -83,7 +91,7 @@ const AdminDashboard = () => {
           </div>
 
           {/* Admin Sections Grid */}
-          <div className="grid md:grid-cols-2 gap-6">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {adminSections.map((section, index) => {
               const Icon = section.icon;
               return (
